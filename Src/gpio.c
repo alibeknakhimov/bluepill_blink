@@ -1,0 +1,45 @@
+#include "stm32f1xx.h"
+#include "rcc.h"
+#include "stdint.h"
+#include "gpio.h"
+
+
+void gpio_led_init(void){
+    rcc_gpioc_enable();
+    gpio_mode(GPIOC, 13, OUTPUT50MHZ, PUSH_PULL);
+}
+
+void gpio_spi1_init(void){
+    rcc_gpioa_enable();
+    gpio_mode(GPIOA, 4, OUTPUT50MHZ, PUSH_PULL);
+    gpio_pin_set(GPIOA, 4);
+    gpio_mode(GPIOA, 5, OUTPUT50MHZ, AF_PUSH_PULL);
+    gpio_mode(GPIOA, 6, INPUT, FLOATING);
+    gpio_mode(GPIOA, 7, OUTPUT50MHZ, AF_PUSH_PULL);
+}
+
+void gpio_uart1_init(void){
+    rcc_gpioa_enable();
+    gpio_mode(GPIOA, 9, OUTPUT50MHZ, AF_PUSH_PULL);
+    gpio_mode(GPIOA, 10, INPUT, FLOATING);
+}
+
+void gpio_mode(GPIO_TypeDef *port, uint8_t pin, GPIO_Mode mode, GPIO_CNF cnf) {
+    volatile uint32_t *reg = pin >= 8 ? &port->CRH : &port->CRL;
+    uint8_t shift = (pin % 8) * 4;
+
+    *reg &= ~(0xF << shift);
+    *reg |= (mode | (cnf << 2)) << shift;
+}
+
+void gpio_pin_set(GPIO_TypeDef *port, uint8_t pin){
+    port->ODR |= 1UL<<pin;
+}
+
+void gpio_pin_reset(GPIO_TypeDef *port, uint8_t pin){
+    port->ODR &= ~(1UL<<pin);
+}
+
+void gpio_pin_toggle(GPIO_TypeDef *port, uint8_t pin){
+    port->ODR ^= 1UL<<pin;
+}
