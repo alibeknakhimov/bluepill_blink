@@ -24,6 +24,18 @@ void gpio_uart1_init(void){
     gpio_mode(GPIOA, 10, INPUT, FLOATING);
 }
 
+void gpio_uart2_init(void){
+    rcc_gpioa_enable();
+    gpio_mode(GPIOA, 2, OUTPUT50MHZ, AF_PUSH_PULL);
+    gpio_mode(GPIOA, 3, INPUT, FLOATING);
+}
+
+void gpio_uart3_init(void){
+    rcc_gpiob_enable();
+    gpio_mode(GPIOB, 10, OUTPUT50MHZ, AF_PUSH_PULL);
+    gpio_mode(GPIOB, 11, INPUT, FLOATING);
+}
+
 void gpio_mode(GPIO_TypeDef *port, uint8_t pin, GPIO_Mode mode, GPIO_CNF cnf) {
     volatile uint32_t *reg = pin >= 8 ? &port->CRH : &port->CRL;
     uint8_t shift = (pin % 8) * 4;

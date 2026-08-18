@@ -26,6 +26,8 @@ typedef enum {
 void gpio_led_init(void);
 void gpio_spi1_init(void);
 void gpio_uart1_init(void);
+void gpio_uart2_init(void);
+void gpio_uart3_init(void);
 void gpio_mode(GPIO_TypeDef *port, uint8_t pin, GPIO_Mode mode, GPIO_CNF cnf);
 void gpio_pin_set(GPIO_TypeDef *port, uint8_t pin);
 void gpio_pin_reset(GPIO_TypeDef *port, uint8_t pin);
