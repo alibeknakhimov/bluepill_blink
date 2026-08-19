@@ -2,39 +2,47 @@
 #include "gpio.h"
 #include "rcc.h"
 
-void spi1_init(void)
+void spi_init(SPI_TypeDef *spi, uint8_t baudrate)
 {
-    rcc_spi1_enable();
-    gpio_spi1_init();
-    SPI1->CR1 &= ~SPI_CR1_BIDIMODE;
-    SPI1->CR1 &= ~SPI_CR1_DFF;
-    SPI1->CR1 |= SPI_CR1_SSM | SPI_CR1_SSI;
-    SPI1->CR1 &= ~SPI_CR1_LSBFIRST;
-    SPI1->CR1 &= ~SPI_CR1_BR;
-    SPI1->CR1 |= SPI_CR1_MSTR;
-    SPI1->CR1 &= ~SPI_CR1_CPOL;
-    SPI1->CR1 &= ~SPI_CR1_CPHA;
-    SPI1->CR1 |= SPI_CR1_SPE;
+    if (spi == SPI1) {
+        rcc_spi1_enable();
+        gpio_spi1_init();
+    }
+    if (spi == SPI2) {
+        rcc_spi2_enable();
+        gpio_spi2_init();
+    }
+    // Initialize other SPI peripherals if needed
+    spi->CR1 &= ~SPI_CR1_BIDIMODE;
+    spi->CR1 &= ~SPI_CR1_DFF;
+    spi->CR1 |= SPI_CR1_SSM | SPI_CR1_SSI;
+    spi->CR1 &= ~SPI_CR1_LSBFIRST;
+    spi->CR1 &= ~SPI_CR1_BR;
+    spi->CR1 |= (baudrate << SPI_CR1_BR_Pos);
+    spi->CR1 |= SPI_CR1_MSTR;
+    spi->CR1 &= ~SPI_CR1_CPOL;
+    spi->CR1 &= ~SPI_CR1_CPHA;
+    spi->CR1 |= SPI_CR1_SPE;
 }
 
-void spi1_transmit(uint8_t data)
+void spi_transmit(SPI_TypeDef *spi, uint8_t data)
 {
-    while (!(SPI1->SR & SPI_SR_TXE))
+    while (!(spi->SR & SPI_SR_TXE))
         ;
-    SPI1->DR = data;
+    spi->DR = data;
     // Обязательно ждем окончания передачи и считываем полученный байт в никуда,
     // чтобы очистить флаг RXNE и избежать переполнения (OVR)
-    while (!(SPI1->SR & SPI_SR_RXNE))
+    while (!(spi->SR & SPI_SR_RXNE))
         ;
-    (void)SPI1->DR;
+    (void)spi->DR;
 }
 
-uint8_t spi1_receive(void)
+uint8_t spi_receive(SPI_TypeDef *spi)
 {
-    while (!(SPI1->SR & SPI_SR_TXE))
+    while (!(spi->SR & SPI_SR_TXE))
         ;
-    SPI1->DR = 0xFF; // Отправляем dummy-байт, чтобы сгенерировать такты SCK
-    while (!(SPI1->SR & SPI_SR_RXNE))
+    spi->DR = 0xFF; // Отправляем dummy-байт, чтобы сгенерировать такты SCK
+    while (!(spi->SR & SPI_SR_RXNE))
         ;
-    return SPI1->DR;
+    return spi->DR;
 }

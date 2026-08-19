@@ -25,6 +25,7 @@ typedef enum {
 
 void gpio_led_init(void);
 void gpio_spi1_init(void);
+void gpio_spi2_init(void);
 void gpio_uart1_init(void);
 void gpio_uart2_init(void);
 void gpio_uart3_init(void);

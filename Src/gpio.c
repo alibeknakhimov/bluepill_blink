@@ -18,6 +18,15 @@ void gpio_spi1_init(void){
     gpio_mode(GPIOA, 7, OUTPUT50MHZ, AF_PUSH_PULL);
 }
 
+void gpio_spi2_init(void){
+    rcc_gpiob_enable();
+    gpio_mode(GPIOB, 12, OUTPUT50MHZ, PUSH_PULL);
+    gpio_pin_set(GPIOB, 12);
+    gpio_mode(GPIOB, 13, OUTPUT50MHZ, AF_PUSH_PULL);
+    gpio_mode(GPIOB, 14, INPUT, FLOATING);
+    gpio_mode(GPIOB, 15, OUTPUT50MHZ, AF_PUSH_PULL);
+}
+
 void gpio_uart1_init(void){
     rcc_gpioa_enable();
     gpio_mode(GPIOA, 9, OUTPUT50MHZ, AF_PUSH_PULL);
