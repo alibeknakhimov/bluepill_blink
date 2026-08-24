@@ -1,6 +1,7 @@
 #include "stm32f1xx.h"
 #include "rcc.h"
 #include "stdint.h"
+#include <stdbool.h>
 #include "gpio.h"
 
 
@@ -48,9 +49,17 @@ void gpio_uart3_init(void){
 void gpio_mode(GPIO_TypeDef *port, uint8_t pin, GPIO_Mode mode, GPIO_CNF cnf) {
     volatile uint32_t *reg = pin >= 8 ? &port->CRH : &port->CRL;
     uint8_t shift = (pin % 8) * 4;
+    uint8_t real_cnf = cnf;
+    if (cnf == INPUT_PULLUP) {
+        real_cnf = 2;
+        port->ODR |= (1UL << pin); // PULLUP
+    } else if (cnf == INPUT_PULLDOWN) {
+        real_cnf = 2;
+        port->ODR &= ~(1UL << pin); // PULLDOWN
+    }
 
     *reg &= ~(0xF << shift);
-    *reg |= (mode | (cnf << 2)) << shift;
+    *reg |= (mode | (real_cnf << 2)) << shift;
 }
 
 void gpio_pin_set(GPIO_TypeDef *port, uint8_t pin){
@@ -63,4 +72,8 @@ void gpio_pin_reset(GPIO_TypeDef *port, uint8_t pin){
 
 void gpio_pin_toggle(GPIO_TypeDef *port, uint8_t pin){
     port->ODR ^= 1UL<<pin;
+}
+
+bool pin_read(GPIO_TypeDef *port, uint8_t pin) {
+    return (port->IDR & (1UL << pin)) != 0;
 }
